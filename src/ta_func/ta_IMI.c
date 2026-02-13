@@ -36,12 +36,14 @@
  *  Initial  Name/description
  *  -------------------------------------------------------------------
  *  AB       Anatoliy Belsky
+ *  VM       Vaszilisz Mavridisz
  *
  * Change history:
  *
  *  MMDDYY BY     Description
  *  -------------------------------------------------------------------
  *  181012 AB    Initial Version
+ *  130226 MV    Optimization
  */
 
 /**** START GENCODE SECTION 1 - DO NOT DELETE THIS LINE ****/
@@ -175,6 +177,10 @@ optInTimePeriod: i32) -> i32
 {
    /* insert local variable here */
 	int lookback, outIdx = 0;
+	double periodTotalUp, periodTotalDown;
+	double open, close;
+	int i, trailingIdx;
+
 
 /**** START GENCODE SECTION 4 - DO NOT DELETE THIS LINE ****/
 /* Generated */ 
@@ -220,46 +226,70 @@ optInTimePeriod: i32) -> i32
 /* Generated */ 
 /**** END GENCODE SECTION 4 - DO NOT DELETE THIS LINE ****/
 
-   /* Insert TA function code here. */
+	/* Insert TA function code here. */
 
-   lookback = LOOKBACK_CALL(IMI)( optInTimePeriod );
+	lookback = LOOKBACK_CALL(IMI)( optInTimePeriod );
 
-   if(startIdx < lookback)
-      startIdx = lookback;
+	if(startIdx < lookback)
+		startIdx = lookback;
 
-   /* Make sure there is still something to evaluate. */
-   if( startIdx > endIdx ) {
+	/* Make sure there is still something to evaluate. */
+	if( startIdx > endIdx ) {
 		VALUE_HANDLE_DEREF_TO_ZERO(outBegIdx);
 		VALUE_HANDLE_DEREF_TO_ZERO(outNBElement);
 		return ENUM_VALUE(RetCode,TA_SUCCESS,Success);
-   }
+	}
 
-   VALUE_HANDLE_DEREF(outBegIdx) = startIdx;
+	VALUE_HANDLE_DEREF(outBegIdx) = startIdx;
 
-   while (startIdx <= endIdx) {
-		double upsum = .0, downsum = .0;
-		int i;
+	periodTotalUp = 0;
+	periodTotalDown = 0;
 
-		for (i = startIdx - lookback; i <= startIdx; i++) {
-			double close = inClose[i];
-			double open = inOpen[i];
+	trailingIdx = startIdx - lookback;
+	i = trailingIdx;
+   
+	for (; i < startIdx; i++) {
+		close = inClose[i];
+		open = inOpen[i];
+   
+		if (close > open) {
+   			periodTotalUp += (close - open);
+		}
+		else {
+   			periodTotalDown += (open - close);
+		}
+	}
+   
+	while (i <= endIdx) {		
+		close = inClose[i];
+		open = inOpen[i];
 
-			if (close > open) {
-				upsum += (close - open);
-			} else {
-				downsum += (open - close);
-			}
+		if (close > open) {
+			periodTotalUp += (close - open);
+		} else {
+			periodTotalDown += (open - close);
+		}
+		
+		close = inClose[trailingIdx];
+		open = inOpen[trailingIdx];
+		
+		outReal[outIdx] = 100.0 * (periodTotalUp / (periodTotalUp + periodTotalDown));
 
-			outReal[outIdx] = 100.0*(upsum/(upsum + downsum));
+		if (close > open) {
+			periodTotalUp -= (close - open);
+		}
+		else {
+			periodTotalDown -= (open - close);
 		}
 
-		startIdx++;
+		i++;
+		trailingIdx++;
 		outIdx++;
-   }
+	}
 
-   VALUE_HANDLE_DEREF(outNBElement) = outIdx;
+	VALUE_HANDLE_DEREF(outNBElement) = outIdx;
 
-   return ENUM_VALUE(RetCode,TA_SUCCESS,Success);
+	return ENUM_VALUE(RetCode,TA_SUCCESS,Success);
 }
 
 /**** START GENCODE SECTION 5 - DO NOT DELETE THIS LINE ****/
@@ -317,6 +347,9 @@ optInTimePeriod: i32) -> i32
 /* Generated */ #endif
 /* Generated */ {
 /* Generated */ 	int lookback, outIdx = 0;
+/* Generated */ 	double periodTotalUp, periodTotalDown;
+/* Generated */ 	double open, close;
+/* Generated */ 	int i, trailingIdx;
 /* Generated */  #ifndef TA_FUNC_NO_RANGE_CHECK
 /* Generated */  #if defined( _RUST )
 /* Generated */     if( endIdx < startIdx ) {
@@ -348,33 +381,52 @@ optInTimePeriod: i32) -> i32
 /* Generated */     #endif 
 /* Generated */  #endif
 /* Generated */  #endif 
-/* Generated */    lookback = LOOKBACK_CALL(IMI)( optInTimePeriod );
-/* Generated */    if(startIdx < lookback)
-/* Generated */       startIdx = lookback;
-/* Generated */    if( startIdx > endIdx ) {
+/* Generated */ 	lookback = LOOKBACK_CALL(IMI)( optInTimePeriod );
+/* Generated */ 	if(startIdx < lookback)
+/* Generated */ 		startIdx = lookback;
+/* Generated */ 	if( startIdx > endIdx ) {
 /* Generated */ 		VALUE_HANDLE_DEREF_TO_ZERO(outBegIdx);
 /* Generated */ 		VALUE_HANDLE_DEREF_TO_ZERO(outNBElement);
 /* Generated */ 		return ENUM_VALUE(RetCode,TA_SUCCESS,Success);
-/* Generated */    }
-/* Generated */    VALUE_HANDLE_DEREF(outBegIdx) = startIdx;
-/* Generated */    while (startIdx <= endIdx) {
-/* Generated */ 		double upsum = .0, downsum = .0;
-/* Generated */ 		int i;
-/* Generated */ 		for (i = startIdx - lookback; i <= startIdx; i++) {
-/* Generated */ 			double close = inClose[i];
-/* Generated */ 			double open = inOpen[i];
-/* Generated */ 			if (close > open) {
-/* Generated */ 				upsum += (close - open);
-/* Generated */ 			} else {
-/* Generated */ 				downsum += (open - close);
-/* Generated */ 			}
-/* Generated */ 			outReal[outIdx] = 100.0*(upsum/(upsum + downsum));
+/* Generated */ 	}
+/* Generated */ 	VALUE_HANDLE_DEREF(outBegIdx) = startIdx;
+/* Generated */ 	periodTotalUp = 0;
+/* Generated */ 	periodTotalDown = 0;
+/* Generated */ 	trailingIdx = startIdx - lookback;
+/* Generated */ 	i = trailingIdx;
+/* Generated */ 	for (; i < startIdx; i++) {
+/* Generated */ 		close = inClose[i];
+/* Generated */ 		open = inOpen[i];
+/* Generated */ 		if (close > open) {
+/* Generated */    			periodTotalUp += (close - open);
 /* Generated */ 		}
-/* Generated */ 		startIdx++;
+/* Generated */ 		else {
+/* Generated */    			periodTotalDown += (open - close);
+/* Generated */ 		}
+/* Generated */ 	}
+/* Generated */ 	while (i <= endIdx) {		
+/* Generated */ 		close = inClose[i];
+/* Generated */ 		open = inOpen[i];
+/* Generated */ 		if (close > open) {
+/* Generated */ 			periodTotalUp += (close - open);
+/* Generated */ 		} else {
+/* Generated */ 			periodTotalDown += (open - close);
+/* Generated */ 		}
+/* Generated */ 		close = inClose[trailingIdx];
+/* Generated */ 		open = inOpen[trailingIdx];
+/* Generated */ 		outReal[outIdx] = 100.0 * (periodTotalUp / (periodTotalUp + periodTotalDown));
+/* Generated */ 		if (close > open) {
+/* Generated */ 			periodTotalUp -= (close - open);
+/* Generated */ 		}
+/* Generated */ 		else {
+/* Generated */ 			periodTotalDown -= (open - close);
+/* Generated */ 		}
+/* Generated */ 		i++;
+/* Generated */ 		trailingIdx++;
 /* Generated */ 		outIdx++;
-/* Generated */    }
-/* Generated */    VALUE_HANDLE_DEREF(outNBElement) = outIdx;
-/* Generated */    return ENUM_VALUE(RetCode,TA_SUCCESS,Success);
+/* Generated */ 	}
+/* Generated */ 	VALUE_HANDLE_DEREF(outNBElement) = outIdx;
+/* Generated */ 	return ENUM_VALUE(RetCode,TA_SUCCESS,Success);
 /* Generated */ }
 /* Generated */ 
 /* Generated */ #if defined( _MANAGED )
