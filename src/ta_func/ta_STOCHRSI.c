@@ -38,6 +38,7 @@
  *  MF       Mario Fortier
  *  PP       Peter Pudaite
  *  AA       Andrew Atkinson
+ *  VM       Vaszilisz Mavridisz
  *
  * Change history:
  *
@@ -47,6 +48,8 @@
  *  101103 PP   Initial creation of code.
  *  112603 MF   Add independent control to the RSI period.
  *  020605 AA   Fix #1117656. NULL pointer assignement.
+ *  130226 MV   Fixing comparison
+ * 
  */
 
 /**** START GENCODE SECTION 1 - DO NOT DELETE THIS LINE ****/

@@ -36,13 +36,15 @@
  *  Initial  Name/description
  *  -------------------------------------------------------------------
  *  AC       Angelo Ciceri
+ *  VM       Vaszilisz Mavridisz
  *
  * Change history:
  *
  *  MMDDYY BY   Description
  *  -------------------------------------------------------------------
  *  120806 AC   Creation (equal to MIN but outputs index)
- *
+ *  130226 MV   Fixing comparison
+ * 
  */
 
 /**** START GENCODE SECTION 1 - DO NOT DELETE THIS LINE ****/
@@ -261,7 +263,7 @@ optInTimePeriod: i32) -> i32
         while( ++i<=today )
         {
            tmp = inReal[i];
-           if( tmp < lowest )
+           if( tmp <= lowest )
            {
               lowestIdx = i;
               lowest = tmp;
@@ -396,7 +398,7 @@ optInTimePeriod: i32) -> i32
 /* Generated */         while( ++i<=today )
 /* Generated */         {
 /* Generated */            tmp = inReal[i];
-/* Generated */            if( tmp < lowest )
+/* Generated */            if( tmp <= lowest )
 /* Generated */            {
 /* Generated */               lowestIdx = i;
 /* Generated */               lowest = tmp;

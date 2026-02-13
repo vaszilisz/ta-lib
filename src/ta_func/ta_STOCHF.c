@@ -37,6 +37,7 @@
  *  -------------------------------------------------------------------
  *  MF       Mario Fortier
  *  EKO      echo999@ifrance.com
+ *  VM       Vaszilisz Mavridisz
  *
  * Change history:
  *
@@ -45,7 +46,8 @@
  *  010802 MF   Template creation.
  *  051103 EKO  Found bug and fix related to outFastD.
  *  052603 MF   Adapt code to compile with .NET Managed C++
- *
+ *  130226 MV   Fixing comparison
+ * 
  */
 
 /**** START GENCODE SECTION 1 - DO NOT DELETE THIS LINE ****/
@@ -428,7 +430,7 @@ optInFastK_Period: i32,
          while( ++i<=today )
          {
             tmp = inLow[i];
-            if( tmp < lowest )
+            if( tmp <= lowest )
             {
                lowestIdx = i;
                lowest = tmp;
@@ -453,7 +455,7 @@ optInFastK_Period: i32,
          while( ++i<=today )
          {
             tmp = inHigh[i];
-            if( tmp > highest )
+            if( tmp >= highest )
             {
                highestIdx = i;
                highest = tmp;
@@ -710,7 +712,7 @@ optInFastK_Period: i32,
 /* Generated */          while( ++i<=today )
 /* Generated */          {
 /* Generated */             tmp = inLow[i];
-/* Generated */             if( tmp < lowest )
+/* Generated */             if( tmp <= lowest )
 /* Generated */             {
 /* Generated */                lowestIdx = i;
 /* Generated */                lowest = tmp;
@@ -733,7 +735,7 @@ optInFastK_Period: i32,
 /* Generated */          while( ++i<=today )
 /* Generated */          {
 /* Generated */             tmp = inHigh[i];
-/* Generated */             if( tmp > highest )
+/* Generated */             if( tmp >= highest )
 /* Generated */             {
 /* Generated */                highestIdx = i;
 /* Generated */                highest = tmp;

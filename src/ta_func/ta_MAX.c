@@ -37,6 +37,7 @@
  *  -------------------------------------------------------------------
  *  MF       Mario Fortier
  *  JV       Jesus Viver <324122@cienz.unizar.es>
+ *  VM       Vaszilisz Mavridisz
  *
  * Change history:
  *
@@ -46,7 +47,8 @@
  *  101902 JV   Speed optimization of the algorithm
  *  102202 MF   Speed optimize a bit further
  *  052603 MF   Adapt code to compile with .NET Managed C++
- *
+ *  130226 MV   Fixing comparison
+ * 
  */
 
 /**** START GENCODE SECTION 1 - DO NOT DELETE THIS LINE ****/
@@ -266,7 +268,7 @@ optInTimePeriod: i32) -> i32
         while( ++i<=today )
         {
            tmp = inReal[i];
-           if( tmp > highest )
+           if( tmp >= highest )
            {
               highestIdx = i;
               highest = tmp;
@@ -401,7 +403,7 @@ optInTimePeriod: i32) -> i32
 /* Generated */         while( ++i<=today )
 /* Generated */         {
 /* Generated */            tmp = inReal[i];
-/* Generated */            if( tmp > highest )
+/* Generated */            if( tmp >= highest )
 /* Generated */            {
 /* Generated */               highestIdx = i;
 /* Generated */               highest = tmp;

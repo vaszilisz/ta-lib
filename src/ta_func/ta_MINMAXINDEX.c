@@ -36,13 +36,15 @@
  *  Initial  Name/description
  *  -------------------------------------------------------------------
  *  AC       Angelo Ciceri
+ *  VM       Vaszilisz Mavridisz
  *
  * Change history:
  *
  *  MMDDYY BY   Description
  *  -------------------------------------------------------------------
  *  120906 AC   Creation (equal to MINMAX but outputs index)
- *
+ *  130226 MV   Fixing comparison
+ * 
  */
 
 /**** START GENCODE SECTION 1 - DO NOT DELETE THIS LINE ****/
@@ -271,7 +273,7 @@ optInTimePeriod: i32) -> i32
         while( ++i<=today )
         {
            tmpHigh = inReal[i];
-           if( tmpHigh > highest )
+           if( tmpHigh >= highest )
            {
               highestIdx = i;
               highest = tmpHigh;
@@ -292,7 +294,7 @@ optInTimePeriod: i32) -> i32
         while( ++i<=today )
         {
            tmpLow = inReal[i];
-           if( tmpLow < lowest )
+           if( tmpLow <= lowest )
            {
               lowestIdx = i;
               lowest = tmpLow;
@@ -438,7 +440,7 @@ optInTimePeriod: i32) -> i32
 /* Generated */         while( ++i<=today )
 /* Generated */         {
 /* Generated */            tmpHigh = inReal[i];
-/* Generated */            if( tmpHigh > highest )
+/* Generated */            if( tmpHigh >= highest )
 /* Generated */            {
 /* Generated */               highestIdx = i;
 /* Generated */               highest = tmpHigh;
@@ -458,7 +460,7 @@ optInTimePeriod: i32) -> i32
 /* Generated */         while( ++i<=today )
 /* Generated */         {
 /* Generated */            tmpLow = inReal[i];
-/* Generated */            if( tmpLow < lowest )
+/* Generated */            if( tmpLow <= lowest )
 /* Generated */            {
 /* Generated */               lowestIdx = i;
 /* Generated */               lowest = tmpLow;
